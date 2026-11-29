@@ -612,9 +612,243 @@
   }
   .exp-divider { display: flex; align-items: center; gap: 1rem; padding: 2.25rem 0 .25rem; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .exp-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* =====================================================================
+     ALIVE LAYER — single-accent (teal) ambient motion & micro-interactions
+     (additive; the cursor-swarm build effect above is untouched)
+     ===================================================================== */
+  section { position: relative; overflow: hidden; --sec-rgb: 0,212,164; }
+  section:not(#hero) { box-shadow: inset 0 1px 0 rgba(0,212,164,.16); }
+  section:not(#hero)::before {
+    content: ''; position: absolute; top: -180px; right: -160px; width: 560px; height: 560px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(0,212,164,.10), transparent 68%);
+    animation: aliveDrift 15s ease-in-out infinite alternate;
+  }
+  section:not(#hero)::after {
+    content: ''; position: absolute; bottom: -220px; left: -180px; width: 520px; height: 520px;
+    border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(0,212,164,.06), transparent 68%);
+    animation: aliveDrift 19s ease-in-out infinite alternate-reverse;
+  }
+  .max-container, .contact-inner { position: relative; z-index: 1; }
+  @keyframes aliveDrift { to { transform: translate(-70px, 55px) scale(1.14); } }
+
+  .section-label::before {
+    content: ''; display: inline-block; width: 28px; height: 2px; margin-right: 10px;
+    vertical-align: middle; background: var(--accent); box-shadow: 0 0 10px var(--accent);
+    transform-origin: left; animation: aliveLine 3.2s ease-in-out infinite;
+  }
+  @keyframes aliveLine { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.45); } }
+  .section-title::after {
+    content: ''; display: block; width: 64px; height: 3px; margin-top: .9rem; border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .contact-inner .section-title::after { margin-left: auto; margin-right: auto; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+
+  /* scroll progress + live nav */
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 101;
+    transform-origin: 0 50%; transform: scaleX(0); pointer-events: none;
+    background: linear-gradient(90deg, rgba(0,212,164,.5), var(--accent), #7dffe0);
+    box-shadow: 0 0 12px rgba(0,212,164,.55);
+  }
+  nav { transition: background .3s, border-color .3s; }
+  nav.scrolled { background: rgba(12,14,18,.95); border-bottom-color: rgba(0,212,164,.22); }
+  .nav-links a { position: relative; padding: 4px 0; }
+  .nav-links a::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; border-radius: 2px;
+    background: var(--accent); transform: scaleX(0); transition: transform .25s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+  .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+  .nav-logo span { animation: aliveGlow 2.8s ease-in-out infinite; }
+  @keyframes aliveGlow { 0%,100% { text-shadow: 0 0 0 transparent; } 50% { text-shadow: 0 0 14px var(--accent); } }
+
+  /* soft cursor light (desktop) */
+  .cursor-glow {
+    position: fixed; left: 0; top: 0; width: 380px; height: 380px; z-index: 50; pointer-events: none;
+    border-radius: 50%; opacity: 0; transition: opacity .4s; will-change: transform;
+    background: radial-gradient(circle, rgba(0,212,164,.10), rgba(0,212,164,.04) 45%, transparent 70%);
+  }
+  .cursor-glow.on { opacity: 1; }
+
+  /* hero atmosphere */
+  #hero {
+    background:
+      radial-gradient(ellipse at 14% 22%, rgba(0,212,164,.09), transparent 55%),
+      radial-gradient(ellipse at 88% 72%, rgba(0,212,164,.05), transparent 55%),
+      var(--bg);
+  }
+  .hero-grid {
+    animation: aliveGrid 28s linear infinite;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 78%);
+            mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 78%);
+  }
+  @keyframes aliveGrid { to { background-position: 48px 48px, 48px 48px; } }
+  .aurora { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .aurora i { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; background: rgba(0,212,164,.22); }
+  .aurora i:nth-child(1) { width: 520px; height: 520px; left: -8%;  top: 6%;      animation: aliveF1 17s ease-in-out infinite alternate; }
+  .aurora i:nth-child(2) { width: 560px; height: 560px; right: -8%; top: 30%;     opacity: .6; animation: aliveF2 21s ease-in-out infinite alternate; }
+  .aurora i:nth-child(3) { width: 440px; height: 440px; left: 38%;  bottom: -18%; opacity: .45; animation: aliveF3 19s ease-in-out infinite alternate; }
+  .aurora i:nth-child(4) { width: 320px; height: 320px; right: 22%; top: -10%;    opacity: .35; animation: aliveF1 23s ease-in-out infinite alternate-reverse; }
+  @keyframes aliveF1 { to { transform: translate(130px, 90px) scale(1.18); } }
+  @keyframes aliveF2 { to { transform: translate(-150px, -70px) scale(1.1); } }
+  @keyframes aliveF3 { to { transform: translate(-110px, -90px) scale(1.25); } }
+  #hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+  .hero-name .accent {
+    background: linear-gradient(100deg, var(--accent), #8affea 45%, var(--accent) 90%);
+    background-size: 240% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    animation: aliveSweep 6s ease-in-out infinite alternate;
+  }
+  .hero-name .accent .cs-w { -webkit-text-fill-color: transparent; }
+  @keyframes aliveSweep { to { background-position: 100% 0; } }
+
+  .hero-rotator {
+    margin: -1.4rem 0 2rem; min-height: 1.7em; font-family: var(--font-mono); font-size: .95rem; color: var(--muted);
+  }
+  .hero-rotator .prompt { color: var(--accent); margin-right: 8px; }
+  .hero-rotator .rot { color: var(--text); font-weight: 500; }
+  .hero-rotator .caret {
+    display: inline-block; width: 8px; height: 1.05em; margin-left: 3px; vertical-align: -2px;
+    background: var(--accent); animation: aliveBlink 1s steps(1) infinite;
+  }
+  @keyframes aliveBlink { 50% { opacity: 0; } }
+
+  .btn-primary { position: relative; overflow: hidden; }
+  .btn-primary:hover { box-shadow: 0 10px 28px -10px rgba(0,212,164,.7); }
+  .btn-primary::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
+    transform: translateX(-120%); animation: aliveSheen 5s ease-in-out infinite;
+  }
+  @keyframes aliveSheen { 0%, 62% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+  .btn-outline:hover { box-shadow: 0 10px 28px -12px rgba(0,212,164,.5); }
+  .btn { will-change: transform; }
+
+  .stat-item::before {
+    content: ''; display: block; width: 26px; height: 3px; border-radius: 3px; margin-bottom: .85rem;
+    background: var(--accent); box-shadow: 0 0 12px var(--accent); transition: width .3s;
+  }
+  .stat-item:hover::before { width: 48px; }
+  .stat-num { text-shadow: 0 0 28px rgba(0,212,164,.4); }
+
+  /* skills ticker */
+  .ticker {
+    position: relative; overflow: hidden; padding: 1.05rem 0;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, rgba(0,212,164,.03), rgba(0,212,164,.08), rgba(0,212,164,.03));
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .ticker-track { display: flex; width: max-content; animation: aliveMarquee 46s linear infinite; }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+  .ticker-item {
+    display: inline-flex; align-items: center; gap: 2.2rem; padding-right: 2.2rem; white-space: nowrap;
+    font-family: var(--font-mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    transition: color .2s;
+  }
+  .ticker-item::after { content: '✦'; color: var(--accent); font-size: .7rem; opacity: .7; }
+  .ticker-item:hover { color: var(--accent); }
+  @keyframes aliveMarquee { to { transform: translateX(-50%); } }
+
+  /* about */
+  .skill-tag::before {
+    content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 7px;
+    vertical-align: middle; background: var(--accent); box-shadow: 0 0 8px var(--accent); opacity: .7; transition: opacity .2s;
+  }
+  .skill-tag:hover { transform: translateY(-2px); }
+  .skill-tag:hover::before { opacity: 1; }
+  .info-icon { transition: transform .25s, box-shadow .25s; }
+  .info-item:hover .info-icon { transform: rotate(-8deg) scale(1.1); box-shadow: 0 0 18px rgba(0,212,164,.35); }
+
+  /* experience timeline: pulsing nodes */
+  .exp-item::after { animation: aliveRing 2.6s ease-out infinite; }
+  @keyframes aliveRing { 0% { box-shadow: 0 0 0 0 rgba(0,212,164,.5); } 70%, 100% { box-shadow: 0 0 0 11px transparent; } }
+  .exp-item::before { background: linear-gradient(var(--border), rgba(0,212,164,.25) 50%, var(--border)); }
+  .exp-item:hover .exp-title { color: var(--accent); transition: color .25s; }
+
+  /* cards: cursor-following spotlight + glow */
+  .project-card, .auto-card, .cert-card, .learn-card { position: relative; }
+  .learn-card { --sec-rgb: 123,143,255; }
+  .project-card::after, .auto-card::after, .cert-card::after, .learn-card::after {
+    content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+    opacity: 0; transition: opacity .3s;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--sec-rgb), .15), transparent 62%);
+  }
+  .project-card:hover::after, .auto-card:hover::after, .cert-card:hover::after, .learn-card:hover::after { opacity: 1; }
+  .project-card:hover, .auto-card:hover, .cert-card:hover, .learn-card:hover { box-shadow: 0 22px 44px -22px rgba(var(--sec-rgb), .5); }
+  .learn-card:hover .learn-icon, .cert-card:hover .cert-logo { transform: scale(1.08) rotate(-4deg); }
+  .learn-icon, .cert-logo { transition: transform .3s cubic-bezier(.2,1.4,.4,1); }
+  .project-card:hover .tech-tag, .auto-card:hover .tech-tag { color: var(--text); }
+  .progress-bar-fill {
+    background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent3));
+    background-size: 220% 100%; animation: aliveBar 4s linear infinite;
+  }
+  @keyframes aliveBar { to { background-position: -220% 0; } }
+
+  .carousel-btn { transition: all .2s; }
+  .carousel-btn:hover { transform: scale(1.08); box-shadow: 0 0 18px rgba(0,212,164,.3); }
+  .dot.active { box-shadow: 0 0 10px var(--accent); }
+
+  /* contact + footer */
+  .contact-link:hover { box-shadow: 0 12px 28px -14px var(--accent); }
+  footer { border-top: 1px solid transparent; border-image: linear-gradient(90deg, transparent, var(--accent), transparent) 1; }
+
+
+  /* carousel: prev/next sit on the left & right edges of the cards */
+  .carousel-stage { position: relative; }
+  .carousel-controls { justify-content: center; margin-top: 1.5rem; }
+  .carousel-nav {
+    position: absolute; top: 30%; margin-top: -23px; z-index: 5;
+    width: 46px; height: 46px; padding: 0; border-radius: 0;
+    background: none; border: none; box-shadow: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    color: var(--muted); cursor: pointer;
+  }
+  .carousel-nav svg { width: 30px; height: 30px; stroke-width: 1.6; transition: color .2s, filter .2s; filter: drop-shadow(0 2px 6px rgba(0,0,0,.7)); }
+  .carousel-nav:hover { background: none; border: none; box-shadow: none; color: var(--accent); transform: none; }
+  .carousel-nav:hover svg { filter: drop-shadow(0 0 10px rgba(0,212,164,.8)); }
+  .carousel-nav-prev { left: 10px; }
+  .carousel-nav-next { right: 10px; }
+  .carousel-nav:hover { background: var(--accent); color: #0C0E12; border-color: var(--accent); box-shadow: 0 0 22px rgba(0,212,164,.5); }
+  .carousel-nav-prev:hover svg { animation: aliveNudgeL .6s ease-in-out infinite alternate; }
+  .carousel-nav-next:hover svg { animation: aliveNudgeR .6s ease-in-out infinite alternate; }
+  @keyframes aliveNudgeL { to { transform: translateX(-3px); } }
+  @keyframes aliveNudgeR { to { transform: translateX(3px); } }
+  .carousel-nav.is-disabled { opacity: .28; pointer-events: none; }
+  html.cs-on .carousel-nav { transition: opacity .35s, transform .45s cubic-bezier(.2,1.4,.4,1), border-color .2s, color .2s, background .2s, box-shadow .2s; }
+  html.cs-on .carousel-nav.cs-pophide { opacity: 0; }
+  @media (min-width: 1280px) {
+    .carousel-nav-prev { left: -68px; }
+    .carousel-nav-next { right: -68px; }
+  }
+  @media (max-width: 768px) {
+    .carousel-nav { width: 38px; height: 38px; margin-top: -19px; }
+    .carousel-nav svg { width: 26px; height: 26px; }
+    .carousel-nav-prev { left: 6px; }
+    .carousel-nav-next { right: 6px; }
+  }
+
+  @media (max-width: 768px) {
+    .hero-rotator { font-size: .82rem; margin-top: -1.2rem; }
+    .aurora i { filter: blur(70px); }
+    .cursor-glow { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora i, .hero-grid, .ticker-track, .btn-primary::after, section::before, section::after,
+    .exp-item::after, .progress-bar-fill, .hero-name .accent, .nav-logo span, .hero-rotator .caret,
+    .section-label::before { animation: none !important; }
+    .cursor-glow, #hero-canvas { display: none; }
+  }
 </style>
 </head>
 <body>
+<div id="scroll-progress" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
 
 <!-- NAV -->
 <nav>
@@ -647,12 +881,15 @@
 <section id="hero">
   <div class="hero-grid"></div>
   <div class="hero-glow"></div>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
   <div class="hero-inner">
     <div class="hero-tag">Available for remote &amp; onsite opportunities</div>
     <h1 class="hero-name">Jimuel<br><span class="accent">Belmonte</span></h1>
     <p class="hero-subtitle">
       Process engineer and AI developer building agentic testing systems, RAG knowledge platforms, and workflow automations. Math and data analytics at the core.
     </p>
+    <p class="hero-rotator" aria-hidden="true"><span class="prompt">&gt;</span>building <span class="rot" id="rot"></span><span class="caret"></span></p>
     <div class="hero-actions">
       <a href="#projects" class="btn btn-primary">View Projects <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
       <a href="#contact" class="btn btn-outline">Get in Touch</a>
@@ -677,6 +914,9 @@
     </div>
   </div>
 </section>
+
+<!-- SKILLS TICKER -->
+<div class="ticker" aria-hidden="true"><div class="ticker-track"><span class="ticker-item">LLM Agents</span><span class="ticker-item">RAG</span><span class="ticker-item">Hybrid Search</span><span class="ticker-item">Playwright</span><span class="ticker-item">Self-Healing Tests</span><span class="ticker-item">Claude Agents</span><span class="ticker-item">n8n</span><span class="ticker-item">Human-in-the-Loop</span><span class="ticker-item">Python</span><span class="ticker-item">FastAPI</span><span class="ticker-item">React / Vite</span><span class="ticker-item">PostgreSQL</span><span class="ticker-item">OCR Pipelines</span><span class="ticker-item">ARIMA</span><span class="ticker-item">LSTM</span><span class="ticker-item">SQL</span><span class="ticker-item">LLM Agents</span><span class="ticker-item">RAG</span><span class="ticker-item">Hybrid Search</span><span class="ticker-item">Playwright</span><span class="ticker-item">Self-Healing Tests</span><span class="ticker-item">Claude Agents</span><span class="ticker-item">n8n</span><span class="ticker-item">Human-in-the-Loop</span><span class="ticker-item">Python</span><span class="ticker-item">FastAPI</span><span class="ticker-item">React / Vite</span><span class="ticker-item">PostgreSQL</span><span class="ticker-item">OCR Pipelines</span><span class="ticker-item">ARIMA</span><span class="ticker-item">LSTM</span><span class="ticker-item">SQL</span></div></div>
 
 <!-- ABOUT -->
 <section id="about">
@@ -872,23 +1112,6 @@
         </div>
       </div>
 
-      <!-- Mang Inasal -->
-      <div class="exp-item">
-        <div class="exp-meta">
-          <div class="exp-period">Part-time</div>
-          <div class="exp-company">Mang Inasal</div>
-          <div class="exp-location">Philippines</div>
-        </div>
-        <div class="exp-content">
-          <span class="exp-badge badge-service">Food Service</span>
-          <div class="exp-title">Service Crew</div>
-          <ul class="exp-bullets">
-            <li>Delivered high-volume customer service in a fast-paced environment, building resilience, composure under pressure, and strong time management skills.</li>
-            <li>Worked as part of a close-knit team, demonstrating reliability, adaptability, and a positive attitude in a high-stress setting.</li>
-          </ul>
-        </div>
-      </div>
-
     </div>
   </div>
 </section>
@@ -899,6 +1122,9 @@
     <div class="section-label">03 — Projects</div>
     <h2 class="section-title">Things I've built.</h2>
     <p class="section-subtitle">End-to-end projects spanning agentic QA, retrieval-augmented generation, full-stack development, machine learning, and AI-powered automation.</p>
+    <div class="carousel-stage">
+    <button class="carousel-btn carousel-nav carousel-nav-prev" id="proj-prev" aria-label="Previous"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="carousel-btn carousel-nav carousel-nav-next" id="proj-next" aria-label="Next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     <div class="carousel-wrapper fade-in">
       <div class="carousel-track" id="proj-track">
 
@@ -1010,9 +1236,9 @@
 
       </div>
     </div>
+    </div>
     <div class="carousel-controls">
-      <button class="carousel-btn" id="proj-prev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="carousel-btn" id="proj-next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      
       <div class="carousel-dots" id="proj-dots"></div>
     </div>
   </div>
@@ -1024,6 +1250,9 @@
     <div class="section-label">04 — AI Automations</div>
     <h2 class="section-title">Personal Workflow Automations.</h2>
     <p class="section-subtitle">Production n8n automations that eliminate repetitive tasks using AI, APIs, and real-time triggers.</p>
+    <div class="carousel-stage">
+    <button class="carousel-btn carousel-nav carousel-nav-prev" id="auto-prev" aria-label="Previous"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="carousel-btn carousel-nav carousel-nav-next" id="auto-next" aria-label="Next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     <div class="carousel-wrapper fade-in">
       <div class="carousel-track" id="auto-track">
 
@@ -1113,9 +1342,9 @@
 
       </div>
     </div>
+    </div>
     <div class="carousel-controls">
-      <button class="carousel-btn" id="auto-prev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="carousel-btn" id="auto-next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      
       <div class="carousel-dots" id="auto-dots"></div>
     </div>
   </div>
@@ -1127,6 +1356,9 @@
     <div class="section-label">05 — Certifications</div>
     <h2 class="section-title">Credentials &amp; recognition.</h2>
     <p class="section-subtitle">Formal validation of skills across data analytics, language, and technical domains.</p>
+    <div class="carousel-stage">
+    <button class="carousel-btn carousel-nav carousel-nav-prev" id="cert-prev" aria-label="Previous"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="carousel-btn carousel-nav carousel-nav-next" id="cert-next" aria-label="Next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     <div class="carousel-wrapper fade-in">
       <div class="carousel-track" id="cert-track">
 
@@ -1210,9 +1442,9 @@
 
       </div>
     </div>
+    </div>
     <div class="carousel-controls">
-      <button class="carousel-btn" id="cert-prev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="carousel-btn" id="cert-next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      
       <div class="carousel-dots" id="cert-dots"></div>
     </div>
   </div>
@@ -1224,6 +1456,9 @@
     <div class="section-label">06 — Currently Learning</div>
     <h2 class="section-title">Always leveling up.</h2>
     <p class="section-subtitle">Active studies and tools I'm building fluency with right now.</p>
+    <div class="carousel-stage">
+    <button class="carousel-btn carousel-nav carousel-nav-prev" id="learn-prev" aria-label="Previous"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button class="carousel-btn carousel-nav carousel-nav-next" id="learn-next" aria-label="Next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     <div class="carousel-wrapper fade-in">
       <div class="carousel-track" id="learn-track">
 
@@ -1281,9 +1516,9 @@
 
       </div>
     </div>
+    </div>
     <div class="carousel-controls">
-      <button class="carousel-btn" id="learn-prev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
-      <button class="carousel-btn" id="learn-next"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      
       <div class="carousel-dots" id="learn-dots"></div>
     </div>
   </div>
@@ -1409,7 +1644,7 @@
     var PREF = { layout: ['frame', 'pop'], type: ['text'], media: ['media'] };
     var SEL = {
       frame: '.project-card,.auto-card,.cert-card,.learn-card,.exp-item,.skill-group',
-      pop: '.hero-tag,.hero-actions .btn,.stat-item,.contact-link,.info-item,.carousel-controls',
+      pop: '.hero-tag,.hero-actions .btn,.stat-item,.contact-link,.info-item,.carousel-controls,.carousel-nav',
       chars: '.hero-name,.section-label,.section-title',
       words: '.hero-subtitle,.section-subtitle,.exp-divider,.about-text p,.exp-bullets li,.exp-title,.project-name,.project-desc,.auto-name,.auto-desc,.cert-name,.learn-title,.learn-desc',
       media: '.project-img,.auto-img,.cert-img-wrap'
@@ -1867,5 +2102,196 @@
     }
   })();
 </script>
+<script>
+/* ===== ALIVE LAYER — ambient motion & micro-interactions ===== */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $  = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+
+  /* carousel arrows: dim at the first / last card */
+  $$('.carousel-nav-prev').forEach(function (prev) {
+    var p = prev.id.replace('-prev', '');
+    var next = document.getElementById(p + '-next'), dots = document.getElementById(p + '-dots');
+    if (!next || !dots) return;
+    function sync() {
+      var ds = dots.querySelectorAll('.dot'), n = ds.length, cur = 0;
+      for (var i = 0; i < n; i++) if (ds[i].classList.contains('active')) cur = i;
+      prev.classList.toggle('is-disabled', cur <= 0);
+      next.classList.toggle('is-disabled', cur >= n - 1);
+    }
+    new MutationObserver(sync).observe(dots, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+    sync();
+  });
+
+  /* scroll progress, nav state, scrollspy */
+  var bar = $('#scroll-progress'), nav = $('nav');
+  var links = $$('.nav-links a');
+  var secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    var max = document.documentElement.scrollHeight - innerHeight;
+    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')';
+    if (nav) nav.classList.toggle('scrolled', scrollY > 20);
+    var y = scrollY + innerHeight * 0.35, cur = '';
+    secs.forEach(function (s) { if (s && s.offsetTop <= y) cur = s.id; });
+    links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* card spotlight follows the pointer */
+  document.addEventListener('pointermove', function (e) {
+    var c = e.target.closest && e.target.closest('.project-card,.auto-card,.cert-card,.learn-card');
+    if (!c) return;
+    var r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+
+  /* soft cursor light */
+  var glow = $('.cursor-glow');
+  if (glow && !reduce && matchMedia('(pointer:fine)').matches) {
+    var gx = 0, gy = 0, graf = 0;
+    window.addEventListener('pointermove', function (e) {
+      gx = e.clientX - 190; gy = e.clientY - 190; glow.classList.add('on');
+      if (!graf) graf = requestAnimationFrame(function () { graf = 0; glow.style.transform = 'translate3d(' + gx + 'px,' + gy + 'px,0)'; });
+    }, { passive: true });
+    document.addEventListener('mouseleave', function () { glow.classList.remove('on'); });
+  }
+
+
+  /* magnetic buttons */
+  if (!reduce && matchMedia('(pointer:fine)').matches) {
+    $$('.hero-actions .btn, .contact-link').forEach(function (b) {
+      b.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * .15) + 'px,' + ((e.clientY - r.top - r.height / 2) * .25 - 1) + 'px)';
+      });
+      b.addEventListener('pointerleave', function () { b.style.transform = ''; });
+    });
+    var au = $('.aurora');
+    if (au) window.addEventListener('pointermove', function (e) {
+      au.style.transform = 'translate(' + ((e.clientX / innerWidth - .5) * -30) + 'px,' + ((e.clientY / innerHeight - .5) * -20) + 'px)';
+    }, { passive: true });
+    if (au) au.style.transition = 'transform .6s ease-out';
+  }
+
+  /* rotating "building ..." line */
+  var rot = $('#rot');
+  if (rot) {
+    var words = ['agentic testing systems', 'RAG knowledge platforms', 'workflow automations', 'human-in-the-loop AI agents'];
+    var cols = ['#00D4A4', '#00D4A4', '#00D4A4', '#00D4A4'];
+    var wi = 0, ci = 0, del = false;
+    if (reduce) { rot.textContent = words[0]; }
+    else {
+      (function tick() {
+        var w = words[wi];
+        
+        ci += del ? -1 : 1;
+        rot.textContent = w.slice(0, ci);
+        var d = del ? 28 : 55;
+        if (!del && ci === w.length) { del = true; d = 1700; }
+        else if (del && ci === 0) { del = false; wi = (wi + 1) % words.length; d = 350; }
+        setTimeout(tick, d);
+      })();
+    }
+  }
+
+  /* stat count-up (waits for the swarm to pop each stat in) */
+  $$('.stat-num').forEach(function (el) {
+    var m = el.textContent.trim().match(/^(\d+(?:\.(\d+))?)(\+?)$/);
+    if (!m || reduce) return;
+    var end = parseFloat(m[1]), dec = m[2] ? m[2].length : 0, suf = m[3], item = el.closest('.stat-item');
+    el.textContent = (0).toFixed(dec) + suf;
+    var tries = 0, started = false;
+    var poll = setInterval(function () {
+      if (started || ++tries > 120) { clearInterval(poll); return; }
+      var r = el.getBoundingClientRect();
+      var shown = !item || !item.classList.contains('cs-pophide');
+      if (shown && r.top < innerHeight && r.bottom > 0) {
+        started = true; clearInterval(poll);
+        var t0 = performance.now(), dur = 1500;
+        (function step(t) {
+          var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = (end * e).toFixed(dec) + suf;
+          if (p < 1) requestAnimationFrame(step);
+        })(t0);
+      }
+    }, 150);
+  });
+
+  /* hero constellation */
+  var cv = $('#hero-canvas');
+  if (cv && !reduce && cv.getContext) {
+    var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1, pts = [], vis = true;
+    var mouse = { x: -9999, y: -9999 };
+    var palette = ['0,212,164', '0,212,164', '110,240,208', '122,128,153'];
+    function mk() {
+      return { x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
+               r: 1.2 + Math.random() * 1.8, c: palette[(Math.random() * palette.length) | 0] };
+    }
+    function size() {
+      var r = cv.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(64, Math.max(22, W * H / 24000)));
+      while (pts.length < n) pts.push(mk());
+      pts.length = n;
+    }
+    size();
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(size, 150); });
+    window.addEventListener('pointermove', function (e) {
+      var r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    }, { passive: true });
+    if (window.IntersectionObserver) new IntersectionObserver(function (en) { vis = en[0].isIntersecting; }).observe(cv.parentElement);
+    var LINK = 125;
+    (function frame() {
+      requestAnimationFrame(frame);
+      if (!vis || document.hidden) return;
+      ctx.clearRect(0, 0, W, H);
+      var i, j, p, q, dx, dy, d, a;
+      for (i = 0; i < pts.length; i++) {
+        p = pts[i];
+        dx = p.x - mouse.x; dy = p.y - mouse.y; d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 150 && d > 1) { p.vx += dx / d * .012; p.vy += dy / d * .012; }
+        p.vx *= .995; p.vy *= .995;
+        var sp = Math.abs(p.vx) + Math.abs(p.vy);
+        if (sp < .12) { p.vx += (Math.random() - .5) * .02; p.vy += (Math.random() - .5) * .02; }
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+        if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10;
+      }
+      ctx.lineWidth = 1;
+      for (i = 0; i < pts.length; i++) {
+        p = pts[i];
+        for (j = i + 1; j < pts.length; j++) {
+          q = pts[j]; dx = p.x - q.x; dy = p.y - q.y; d = dx * dx + dy * dy;
+          if (d < LINK * LINK) {
+            a = (1 - Math.sqrt(d) / LINK) * .22;
+            ctx.strokeStyle = 'rgba(' + p.c + ',' + a + ')';
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          }
+        }
+        dx = p.x - mouse.x; dy = p.y - mouse.y; d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 170) {
+          ctx.strokeStyle = 'rgba(' + p.c + ',' + (1 - d / 170) * .45 + ')';
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+      for (i = 0; i < pts.length; i++) {
+        p = pts[i];
+        ctx.fillStyle = 'rgba(' + p.c + ',.12)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = 'rgba(' + p.c + ',.75)';  ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832);       ctx.fill();
+      }
+    })();
+  }
+})();
+</script>
+
 </body>
 </html>
