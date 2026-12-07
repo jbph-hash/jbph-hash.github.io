@@ -492,7 +492,7 @@
   @keyframes csBlink { 50% { opacity: .15; } }
 
   /* frames (cards, timeline items, groups) */
-  html.cs-on [data-cs-frame] { position: relative; transition: background-color .45s, border-color .45s, transform .3s; }
+  html.cs-on [data-cs-frame] { position: relative; transition: background-color .45s, border-color .45s, transform .3s, translate .62s cubic-bezier(.2,1.15,.3,1); }
   html.cs-on [data-cs-frame] > *:not(.cs-ol) { transition: opacity .45s .05s; }
   html.cs-on .cs-hide { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
   html.cs-on .cs-hide > *:not(.cs-ol) { opacity: 0 !important; }
@@ -844,6 +844,51 @@
     .section-label::before { animation: none !important; }
     .cursor-glow, #hero-canvas { display: none; }
   }
+/* variety: held file, spring-in, ghost preview, extra delete styles */
+  .cs-agent .file {
+    position: absolute; left: 12px; top: -8px; display: none; white-space: nowrap; rotate: -3deg;
+    font: 500 10px/1 var(--font-mono); padding: 6px 9px 6px 26px; border-radius: 5px;
+    background: #1A1E2A; border: 1px solid var(--c); color: var(--text); box-shadow: 0 8px 20px rgba(0,0,0,.5);
+  }
+  .cs-agent .file::before { content: ''; position: absolute; left: 8px; top: 5px; width: 11px; height: 9px; border: 1.5px solid var(--c); border-radius: 2px; }
+  .cs-agent.holding .file { display: block; animation: csHold .35s ease-out; }
+  .cs-agent.holding .tag { top: 28px; }
+  @keyframes csHold { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
+  html.cs-on .cs-spring { animation: csSpring .55s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes csSpring { from { scale: .9; opacity: .2; } to { scale: 1; opacity: 1; } }
+  html.cs-on .cs-pophide.cs-peek { opacity: .35; transform: scale(.92) translateY(4px); }
+  html.cs-on .cs-del2 { animation: csDel2 .45s ease-in forwards; }
+  @keyframes csDel2 { to { translate: 240px 30px; rotate: 9deg; opacity: 0; } }
+  html.cs-on .cs-del3 { animation: csDel3 .45s ease-in forwards; }
+  @keyframes csDel3 { 60% { scale: 1.04; } to { scale: .15; rotate: -14deg; opacity: 0; filter: blur(5px); } }
+
+  /* the swarm cursor stands in for the real pointer */
+@media (hover: hover) and (pointer: fine) {
+  html.cs-on.cs-ptr, html.cs-on.cs-ptr * { cursor: none !important; }
+  html.cs-on.cs-ptr .cs-hud, html.cs-on.cs-ptr .cs-hud * { cursor: none !important; }
+}
+
+
+/* ===== hero layout: subtitle + stats to the right of the name ===== */
+#hero { min-height: 0; padding-bottom: 2.5rem; }
+.hero-inner { max-width: none; width: 100%; min-width: 0; }
+.hero-top { display: flex; align-items: center; gap: 3rem; margin-bottom: 2.5rem; }
+.hero-id { flex: 0 0 auto; }
+.hero-id .hero-rotator { margin: -.3rem 0 .8rem; }
+.hero-side { display: flex; flex-direction: column; max-width: 440px; border-left: 2px solid var(--border); padding-left: 1.6rem; }
+.hero-side .hero-subtitle { margin: 0; max-width: none; }
+.hero-side .hero-stats { margin-top: 1.6rem; padding-top: 1.3rem; display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 1.2rem 2.4rem; }
+.hero-inner > .ticker { margin-top: 1.6rem; border: 1px solid var(--border); border-radius: 14px; }
+.hero-shell { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.3rem; min-height: 1.6em; font-family: var(--font-mono); font-size: clamp(.78rem, 1.6vw, .9rem); color: var(--muted); max-width: 520px; }
+.hero-shell .hr-p { color: var(--accent); }
+.hero-shell #hs-text { color: var(--text); }
+.hero-shell #hs-out { color: var(--accent); }
+.hero-shell .hs-caret { align-self: center; width: 7px; height: 1em; background: var(--muted); opacity: .8; animation: aliveBlink 1s steps(1) infinite; }
+@media (max-width: 860px) {
+  .hero-top { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .hero-top { align-items: stretch; }
+  .hero-side { border-left: 0; padding-left: 0; max-width: 560px; width: 100%; min-width: 0; }
+}
 </style>
 </head>
 <body>
@@ -885,38 +930,41 @@
   <canvas id="hero-canvas" aria-hidden="true"></canvas>
   <div class="hero-inner">
     <div class="hero-tag">Available for remote &amp; onsite opportunities</div>
-    <h1 class="hero-name">Jimuel<br><span class="accent">Belmonte</span></h1>
-    <p class="hero-subtitle">
+    <div class="hero-top">
+      <div class="hero-id"><h1 class="hero-name">Jimuel<br><span class="accent">Belmonte</span></h1>
+        <p class="hero-rotator" aria-hidden="true"><span class="prompt">&gt;</span>building <span class="rot" id="rot"></span><span class="caret"></span></p>
+        <div class="hero-shell" aria-hidden="true"><span class="hr-p">$</span><span id="hs-text">npx playwright test --agent wms</span><span class="hs-caret"></span><span id="hs-out"></span></div></div>
+      <div class="hero-side">
+        <p class="hero-subtitle">
       Process engineer and AI developer building agentic testing systems, RAG knowledge platforms, and workflow automations. Math and data analytics at the core.
     </p>
-    <p class="hero-rotator" aria-hidden="true"><span class="prompt">&gt;</span>building <span class="rot" id="rot"></span><span class="caret"></span></p>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-num">3</div>
+            <div class="stat-label">AI Systems Built at MCSSI</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">C2</div>
+            <div class="stat-label">English Proficiency</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">2/25</div>
+            <div class="stat-label">AI Agents Built / Agents Enhanced</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">3/4</div>
+            <div class="stat-label">Personal Projects / Workflows Built</div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="hero-actions">
       <a href="#projects" class="btn btn-primary">View Projects <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
       <a href="#contact" class="btn btn-outline">Get in Touch</a>
     </div>
-    <div class="hero-stats">
-      <div class="stat-item">
-        <div class="stat-num">3</div>
-        <div class="stat-label">AI Systems Built at MCSSI</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num">C2</div>
-        <div class="stat-label">English Proficiency</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num">4+</div>
-        <div class="stat-label">Months in Process &amp; AI Engineering</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-num">1.5</div>
-        <div class="stat-label">Thesis Grade (Highest)</div>
-      </div>
-    </div>
+    <div class="ticker" aria-hidden="true"><div class="ticker-track"><span class="ticker-item">LLM Agents</span><span class="ticker-item">RAG</span><span class="ticker-item">Hybrid Search</span><span class="ticker-item">Playwright</span><span class="ticker-item">Self-Healing Tests</span><span class="ticker-item">AI-Assisted Dev</span><span class="ticker-item">n8n</span><span class="ticker-item">Human-in-the-Loop</span><span class="ticker-item">Python</span><span class="ticker-item">FastAPI</span><span class="ticker-item">React / Vite</span><span class="ticker-item">PostgreSQL</span><span class="ticker-item">OCR Pipelines</span><span class="ticker-item">ARIMA</span><span class="ticker-item">LSTM</span><span class="ticker-item">SQL</span><span class="ticker-item">LLM Agents</span><span class="ticker-item">RAG</span><span class="ticker-item">Hybrid Search</span><span class="ticker-item">Playwright</span><span class="ticker-item">Self-Healing Tests</span><span class="ticker-item">AI-Assisted Dev</span><span class="ticker-item">n8n</span><span class="ticker-item">Human-in-the-Loop</span><span class="ticker-item">Python</span><span class="ticker-item">FastAPI</span><span class="ticker-item">React / Vite</span><span class="ticker-item">PostgreSQL</span><span class="ticker-item">OCR Pipelines</span><span class="ticker-item">ARIMA</span><span class="ticker-item">LSTM</span><span class="ticker-item">SQL</span></div></div>
   </div>
 </section>
-
-<!-- SKILLS TICKER -->
-<div class="ticker" aria-hidden="true"><div class="ticker-track"><span class="ticker-item">LLM Agents</span><span class="ticker-item">RAG</span><span class="ticker-item">Hybrid Search</span><span class="ticker-item">Playwright</span><span class="ticker-item">Self-Healing Tests</span><span class="ticker-item">AI-Assisted Dev</span><span class="ticker-item">n8n</span><span class="ticker-item">Human-in-the-Loop</span><span class="ticker-item">Python</span><span class="ticker-item">FastAPI</span><span class="ticker-item">React / Vite</span><span class="ticker-item">PostgreSQL</span><span class="ticker-item">OCR Pipelines</span><span class="ticker-item">ARIMA</span><span class="ticker-item">LSTM</span><span class="ticker-item">SQL</span><span class="ticker-item">LLM Agents</span><span class="ticker-item">RAG</span><span class="ticker-item">Hybrid Search</span><span class="ticker-item">Playwright</span><span class="ticker-item">Self-Healing Tests</span><span class="ticker-item">AI-Assisted Dev</span><span class="ticker-item">n8n</span><span class="ticker-item">Human-in-the-Loop</span><span class="ticker-item">Python</span><span class="ticker-item">FastAPI</span><span class="ticker-item">React / Vite</span><span class="ticker-item">PostgreSQL</span><span class="ticker-item">OCR Pipelines</span><span class="ticker-item">ARIMA</span><span class="ticker-item">LSTM</span><span class="ticker-item">SQL</span></div></div>
 
 <!-- ABOUT -->
 <section id="about">
@@ -1036,7 +1084,7 @@
       <!-- MCSSI: AI / DEV -->
       <div class="exp-item">
         <div class="exp-meta">
-          <div class="exp-period">Jul 2026 — Present</div>
+          <div class="exp-period">2026 — Present</div>
           <div class="exp-company">Mets Cold Storage Services Inc. (MCSSI)</div>
           <div class="exp-location">Held concurrently</div>
         </div>
@@ -1047,7 +1095,6 @@
             <li><strong>Agentic QA tester:</strong> Built a Playwright + Node.js testing agent for warehouse (WMS/WES) and ERP portals: module discovery, workflow execution, failure triage with RAG context, self-healing selector recovery, and scheduled positive and negative (SQLi) runs. Deployed to Render with peer login and a standalone executable for teammates.</li>
             <li><strong>Human-in-the-loop safety:</strong> Added supervised discovery with approval, stop, and timeout handling, pre-click safety gates, and deterministic fallbacks when model triage fails.</li>
             <li><strong>COG knowledge retrieval:</strong> Built a governed RAG module for the METS-One platform and wired it into the Ask METS assistant: hybrid keyword + semantic search with RRF ranking, authorization-filtered retrieval, citation UI, fabrication-safe gap responses, and OCR document ingestion with a background import queue and review workflow.</li>
-            <li><strong>Fleet Recommendation module:</strong> Delivered the React/Vite front end and FastAPI + SQL Server integration, then handed it off to the team.</li>
             <li><strong>Vision pilot:</strong> Annotated data, ran model-training iterations, and merged code for a CCTV pallet-counter integration.</li>
           </ul>
         </div>
@@ -1056,7 +1103,7 @@
       <!-- MCSSI: PROCESS ENGINEER -->
       <div class="exp-item">
         <div class="exp-meta">
-          <div class="exp-period">Jul 2026 — Present</div>
+          <div class="exp-period">2026 — Present</div>
           <div class="exp-company">Mets Cold Storage Services Inc. (MCSSI)</div>
           <div class="exp-location">Held concurrently</div>
         </div>
@@ -1149,18 +1196,6 @@
             <div class="project-name">COG — Governed Knowledge Retrieval</div>
             <p class="project-desc">Knowledge-retrieval module for the METS-One platform, wired into the Ask METS assistant. Chunk-level embeddings, hybrid keyword + semantic search fused with Reciprocal Rank Fusion, authorization-filtered results, source and authority metadata with citations, fabrication-safe gap responses, and an OCR pipeline with a background import queue and human review.</p>
             <div class="project-tags"><span class="tech-tag">RAG</span><span class="tech-tag">Hybrid Search</span><span class="tech-tag">RRF</span><span class="tech-tag">Embeddings</span><span class="tech-tag">OCR</span><span class="tech-tag">Access Control</span><span class="tech-tag">Citations</span></div>
-          </div>
-        </div>
-
-        <div class="project-card">
-          <div class="project-img">
-            <svg class="cs-fig" viewBox="0 0 380 210" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" role="img" aria-label="Architecture diagram: a React and Vite front end calls a FastAPI service backed by SQL Server to produce device recommendations, with editable context and an IT/infra validation step" style="display:block;background:#1A1E2A"><defs><pattern id="g3" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(0,212,164,.07)" stroke-width="1"/></pattern><marker id="m3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7A8099"/></marker></defs><rect width="380" height="210" fill="url(#g3)"/><rect x="10" y="84" width="76" height="40" rx="6" fill="#00D4A4" fill-opacity=".1" stroke="#00D4A4" stroke-opacity=".7"/><text x="48.0" y="107.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#EAE6DC">React · Vite</text><rect x="106" y="84" width="76" height="40" rx="6" fill="#00D4A4" fill-opacity=".1" stroke="#00D4A4" stroke-opacity=".7"/><text x="144.0" y="107.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#EAE6DC">FastAPI</text><rect x="202" y="84" width="76" height="40" rx="6" fill="#00D4A4" fill-opacity=".1" stroke="#00D4A4" stroke-opacity=".7"/><text x="240.0" y="107.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#EAE6DC">SQL Server</text><rect x="298" y="84" width="76" height="40" rx="6" fill="#00D4A4" fill-opacity=".1" stroke="#00D4A4" stroke-opacity=".7"/><text x="336.0" y="107.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10" fill="#EAE6DC">Recommend</text><line x1="87" y1="104" x2="105" y2="104" stroke="#7A8099" stroke-width="1.3" marker-end="url(#m3)"/><line x1="183" y1="104" x2="201" y2="104" stroke="#7A8099" stroke-width="1.3" marker-end="url(#m3)"/><line x1="279" y1="104" x2="297" y2="104" stroke="#7A8099" stroke-width="1.3" marker-end="url(#m3)"/><rect x="10" y="48" width="96" height="18" rx="9" fill="none" stroke="#F5A320" stroke-opacity=".6" stroke-dasharray="3 3"/><text x="58.0" y="60.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#F5A320">editable context</text><line x1="48" y1="66" x2="48" y2="83" stroke="#F5A320" stroke-opacity=".6" stroke-dasharray="3 3"/><rect x="284" y="146" width="92" height="18" rx="9" fill="none" stroke="#F5A320" stroke-opacity=".6" stroke-dasharray="3 3"/><text x="330.0" y="158.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="#F5A320">IT/infra check</text><line x1="336" y1="125" x2="336" y2="145" stroke="#F5A320" stroke-opacity=".6" stroke-dasharray="3 3"/><text x="190" y="196" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" letter-spacing="1" fill="#7A8099">FLEET RECOMMENDATION MODULE</text></svg>
-          </div>
-          <div class="project-body">
-            <span class="project-badge badge-wip">Full-Stack · Work</span>
-            <div class="project-name">MCSSI Fleet Recommendation Module</div>
-            <p class="project-desc">React/Vite web component that recommends devices for MCSSI staff, backed by a FastAPI and SQL Server service. Includes editable context fields, recommendation selection updates, and an IT/infra validation step. Delivered through database integration, then handed off to the team.</p>
-            <div class="project-tags"><span class="tech-tag">React</span><span class="tech-tag">Vite</span><span class="tech-tag">FastAPI</span><span class="tech-tag">SQL Server</span><span class="tech-tag">REST APIs</span></div>
           </div>
         </div>
 
@@ -1639,12 +1674,12 @@
     if (reduce || /[?&]swarm=off/.test(location.search)) { root.classList.remove('cs-pre'); return; }
 
     var CFG = { deconstruct: true, idleMs: 4500 };
-    var COLORS = ['#00D4A4', '#F5A320', '#7B8FFF'];
-    var ROLES = ['layout', 'type', 'media'];
-    var PREF = { layout: ['frame', 'pop'], type: ['text'], media: ['media'] };
+    var COLORS = ['#00D4A4'];
+    var ROLES = ['cursor'];
+    var PREF = { cursor: [] };
     var SEL = {
       frame: '.project-card,.auto-card,.cert-card,.learn-card,.exp-item,.skill-group',
-      pop: '.hero-tag,.hero-actions .btn,.stat-item,.contact-link,.info-item,.carousel-controls,.carousel-nav',
+      pop: '.hero-tag,.hero-rotator,.hero-shell,.hero-actions .btn,.stat-item,.contact-link,.info-item,.carousel-controls,.carousel-nav',
       chars: '.hero-name,.section-label,.section-title',
       words: '.hero-subtitle,.section-subtitle,.exp-divider,.about-text p,.exp-bullets li,.exp-title,.project-name,.project-desc,.auto-name,.auto-desc,.cert-name,.learn-title,.learn-desc',
       media: '.project-img,.auto-img,.cert-img-wrap'
@@ -1655,6 +1690,7 @@
     var active = false, io = null, layer = null, hud = null, lastAct = Date.now(), idleTimer = null;
 
     function qa(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+    function rnd() { return Math.random(); }
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
     function sp() { return 1 + Math.min(queue.length / 4, 3); }          // adaptive speed under heavy scrolling
     function sleep(ms) { return new Promise(function (r) { if (document.hidden || ms <= 0) return r(); setTimeout(r, ms); }); }
@@ -1677,7 +1713,7 @@
             parts.forEach(function (p) {
               if (p === '') return;
               if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
-              var s = document.createElement('span'); s.className = 'cs-w'; s.textContent = p;
+              var s = document.createElement('span'); s.className = 'cs-w'; s.textContent = p; s.dataset.o = p;
               frag.appendChild(s); toks.push(s);
             });
             n.parentNode.replaceChild(frag, n);
@@ -1714,7 +1750,7 @@
       else t.tokens.forEach(function (k) { k.classList.remove('in'); });
     }
     function reveal(t) {
-      if (t.kind === 'frame') { t.el.classList.remove('cs-hide'); t.ol.classList.remove('draw', 'fade'); }
+      if (t.kind === 'frame') { t.el.classList.remove('cs-hide', 'cs-spring'); t.el.style.translate = ''; t.ol.classList.remove('draw', 'fade'); }
       else if (t.kind === 'pop') t.el.classList.remove('cs-pophide');
       else if (t.kind === 'media') t.el.classList.remove('cs-mediahide', 'cs-media-scan');
       else t.tokens.forEach(function (k) { k.classList.add('in'); });
@@ -1726,7 +1762,7 @@
     function mkAgent(i) {
       var el = document.createElement('div');
       el.className = 'cs-agent'; el.style.setProperty('--c', COLORS[i]);
-      el.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l6.5 16 2.4-6.6L17.5 9 2 2z"/></svg><i class="caret"></i><span class="tag">' + ROLES[i] + '</span>';
+      el.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l6.5 16 2.4-6.6L17.5 9 2 2z"/></svg><i class="caret"></i><span class="file"></span><span class="tag">' + ROLES[i] + '</span>';
       layer.appendChild(el);
       return { el: el, tag: el.querySelector('.tag'), i: i, role: ROLES[i], color: COLORS[i], x: 0, y: 0, busy: false, shown: false, cur: null };
     }
@@ -1762,7 +1798,7 @@
     }
 
     // ---------- task runners ----------
-    async function doFrame(a, t) {
+    async function frameMarquee(a, t) {
       var r = t.el.getBoundingClientRect();
       a.el.classList.remove('typing'); status(a, 'drawing frame');
       await moveTo(a, r.left + 4, r.top + 4, travel(a, r.left, r.top));
@@ -1775,14 +1811,54 @@
       await sleep(200 / sp());
       t.ol.classList.remove('draw', 'fade'); sparks(a);
     }
+    function countUp(item) {
+      var n = item.querySelector('.stat-num'); if (!n || n.dataset.run) return;
+      var m = /^(\d+(?:\.\d+)?)(\+?)$/.exec(n.textContent.trim()); if (!m) return;
+      n.dataset.run = '1';
+      var end = parseFloat(m[1]), dec = (m[1].split('.')[1] || '').length, suf = m[2], t0 = performance.now();
+      (function f(now) {
+        var k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+        n.textContent = (end * e).toFixed(dec) + suf;
+        if (k < 1) requestAnimationFrame(f); else delete n.dataset.run;
+      })(t0);
+    }
+    async function frameSlide(a, t) {                       // grab the card and drag it into place
+      var r = t.el.getBoundingClientRect(), wide = r.width > 700;
+      var dx = wide ? -90 : (rnd() < .5 ? -170 : 170), dy = wide ? 0 : (rnd() < .35 ? 130 : 0);
+      a.el.classList.remove('typing'); status(a, 'dragging in');
+      t.el.style.transition = 'none'; t.el.style.translate = dx + 'px ' + dy + 'px'; void t.el.offsetWidth; t.el.style.transition = '';
+      await moveTo(a, r.left + dx + 24, r.top + dy + 24, travel(a, r.left + dx, r.top + dy));
+      press(a); await sleep(120 / sp());
+      t.el.classList.remove('cs-hide'); t.el.style.translate = '0 0';
+      var ms = 620 / sp(); moveTo(a, r.left + 24, r.top + 24, ms); await sleep(ms);
+      sparks(a); t.el.style.translate = '';
+    }
+    async function frameCopyPaste(a, t) {                   // Ctrl+C ... Ctrl+V, card springs in
+      var r = t.el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = Math.min(r.top + r.height / 2, innerHeight - 90);
+      a.el.classList.remove('typing'); status(a, 'copy / paste');
+      await moveTo(a, cx, cy, travel(a, cx, cy)); keycap(a, 'Ctrl + C'); press(a);
+      await sleep(300 / sp());
+      await moveTo(a, cx + 46, cy + 30, 260 / sp()); keycap(a, 'Ctrl + V'); click(a);
+      t.el.classList.remove('cs-hide'); t.el.classList.add('cs-spring'); sparks(a);
+      await sleep(520 / sp()); t.el.classList.remove('cs-spring');
+    }
+    async function doFrame(a, t) {
+      var r = rnd();
+      if (sp() >= 2.2 || r < .4) return frameMarquee(a, t);
+      return r < .75 ? frameSlide(a, t) : frameCopyPaste(a, t);
+    }
     async function doPop(a, t) {
       var r = t.el.getBoundingClientRect();
       a.el.classList.remove('typing');
       await moveTo(a, r.left + r.width / 2, r.top + r.height / 2, travel(a, r.left, r.top));
-      status(a, 'click'); click(a); t.el.classList.remove('cs-pophide');
+      var calm = sp() < 2.2;
+      if (calm && rnd() < .4) { status(a, 'hover'); t.el.classList.add('cs-peek'); await sleep(240 / sp()); }   // ghost preview
+      status(a, 'click'); click(a);
+      if (calm && rnd() < .25) { await sleep(110); click(a); }                                                // double click
+      t.el.classList.remove('cs-pophide', 'cs-peek');
       await sleep(160 / sp());
     }
-    async function doText(a, t) {
+    async function textType(a, t) {
       var toks = t.tokens, per = t.mode === 'chars' ? 22 : 30;
       a.el.classList.add('typing'); status(a, 'typing');
       for (var i = 0; i < toks.length; i++) {
@@ -1799,23 +1875,52 @@
         await sleep(per / sp());
       }
     }
-    async function doMedia(a, t) {
-      var r = t.el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      a.el.classList.remove('typing'); status(a, 'insert image');
-      await moveTo(a, cx, cy, travel(a, cx, cy));
-      if (sp() < 2.2 && !document.hidden) {
-        click(a);                                            // left click on the empty frame
-        var m = document.createElement('div'); m.className = 'cs-menu';
-        m.innerHTML = '<span>Paste</span><span>Insert image…</span><span>Properties</span>';
-        var mx = clamp(a.x + 6, 6, innerWidth - 170), my = clamp(a.y + 6, 76, innerHeight - 110);
-        m.style.left = mx + 'px'; m.style.top = my + 'px'; m.style.setProperty('--c', a.color);
-        layer.appendChild(m);
-        await sleep(280 / sp());
-        await moveTo(a, mx + 34, my + 46, 340 / sp());        // glide to "Insert image…"
-        m.children[1].className = 'on'; await sleep(240 / sp());
-        click(a); m.children[1].className = 'on hit'; await sleep(170 / sp());
-        m.classList.add('out'); setTimeout(function () { m.remove(); }, 260);
+    async function textPaste(a, t) {                        // paste: whole lines land at once
+      var toks = t.tokens; if (!toks.length) return;
+      var lines = [], lastTop = null;
+      toks.forEach(function (k) { var tp = Math.round(k.getBoundingClientRect().top / 6); if (tp !== lastTop) { lines.push([]); lastTop = tp; } lines[lines.length - 1].push(k); });
+      a.el.classList.add('typing'); status(a, 'paste');
+      var f = toks[0].getBoundingClientRect();
+      a.el.style.setProperty('--ch', clamp(f.height, 14, 44) + 'px');
+      await moveTo(a, f.left, f.top + f.height / 2, travel(a, f.left, f.top));
+      keycap(a, 'Ctrl + V'); press(a); await sleep(180 / sp());
+      for (var i = 0; i < lines.length; i++) {
+        if (!active) break;
+        var L = lines[i], e = L[L.length - 1].getBoundingClientRect();
+        L.forEach(function (k) { k.classList.add('in'); });
+        if (e.top > 0 && e.bottom < innerHeight) {
+          a.el.style.setProperty('--cs-move', '.12s');
+          a.el.style.transform = 'translate(' + clamp(e.right, 6, innerWidth - 24) + 'px,' + clamp(e.top + e.height / 2, 76, innerHeight - 28) + 'px)';
+          a.x = e.right; a.y = e.top + e.height / 2;
+        }
+        await sleep(110 / sp());
       }
+    }
+    async function textScramble(a, t) {                     // decode: glyphs shuffle, then resolve
+      var toks = t.tokens, GL = '!<>-_\\/[]{}=+*^?#01', n = toks.length; if (!n) return;
+      a.el.classList.remove('typing'); status(a, 'decoding');
+      var f = toks[0].getBoundingClientRect(), l = toks[n - 1].getBoundingClientRect();
+      await moveTo(a, f.left, f.top + f.height / 2, travel(a, f.left, f.top));
+      var step = 28 / sp(), total = n * step + 260;
+      moveTo(a, l.right, l.top + l.height / 2, total);
+      await Promise.all(toks.map(function (k, i) {
+        return new Promise(function (res) {
+          var o = k.dataset.o || k.textContent, c = 0, max = 3 + Math.floor(rnd() * 3);
+          setTimeout(function tick() {
+            k.classList.add('in');
+            if (c < max) { k.textContent = GL.charAt(Math.floor(rnd() * GL.length)); c++; setTimeout(tick, 45); }
+            else { k.textContent = o; res(); }
+          }, i * step);
+        });
+      }));
+    }
+    async function doText(a, t) {
+      var r = rnd();
+      if (sp() >= 2.2) return textType(a, t);
+      if (t.mode === 'chars') return (t.el.classList.contains('hero-name') || r < .5) ? textType(a, t) : textScramble(a, t);
+      return r < .62 ? textType(a, t) : textPaste(a, t);
+    }
+    async function scanIn(a, t, r) {
       var ms = 700 / sp();
       t.el.style.setProperty('--c', a.color); t.el.style.setProperty('--cs-scan', (ms / 1000) + 's');
       t.el.classList.remove('cs-mediahide'); t.el.classList.add('cs-media-scan', 'cs-inserted');
@@ -1823,6 +1928,48 @@
       await sleep(ms);
       t.el.classList.remove('cs-media-scan'); sparks(a);
       setTimeout(function () { t.el.classList.remove('cs-inserted'); }, 700);
+    }
+    async function mediaMenu(a, t) {                        // left click -> context menu -> Insert image
+      var r = t.el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      a.el.classList.remove('typing'); status(a, 'insert image');
+      await moveTo(a, cx, cy, travel(a, cx, cy));
+      if (sp() < 2.2 && !document.hidden) {
+        click(a);
+        var m = document.createElement('div'); m.className = 'cs-menu';
+        m.innerHTML = '<span>Paste</span><span>Insert image…</span><span>Properties</span>';
+        var mx = clamp(a.x + 6, 6, innerWidth - 170), my = clamp(a.y + 6, 76, innerHeight - 110);
+        m.style.left = mx + 'px'; m.style.top = my + 'px'; m.style.setProperty('--c', a.color);
+        layer.appendChild(m);
+        await sleep(280 / sp());
+        await moveTo(a, mx + 34, my + 46, 340 / sp());
+        m.children[1].className = 'on'; await sleep(240 / sp());
+        click(a); m.children[1].className = 'on hit'; await sleep(170 / sp());
+        m.classList.add('out'); setTimeout(function () { m.remove(); }, 260);
+      }
+      await scanIn(a, t, r);
+    }
+    async function mediaDrag(a, t) {                        // drag an image file from the corner onto the frame
+      var r = t.el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var sx = cx > innerWidth / 2 ? 40 : innerWidth - 150, sy = innerHeight - 90;
+      a.el.classList.remove('typing'); status(a, 'dragging image');
+      a.el.querySelector('.file').textContent = t.el.querySelector('img') ? 'screenshot.png' : 'diagram.svg';
+      await moveTo(a, sx, sy, travel(a, sx, sy));
+      a.el.classList.add('holding'); press(a); await sleep(200 / sp());
+      await moveTo(a, cx, cy, clamp(Math.hypot(a.x - cx, a.y - cy) * .9, 350, 1100) / sp());
+      a.el.classList.remove('holding'); click(a);
+      await scanIn(a, t, r);
+    }
+    async function mediaPaste(a, t) {                       // click, then Ctrl+V
+      var r = t.el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      a.el.classList.remove('typing'); status(a, 'paste image');
+      await moveTo(a, cx, cy, travel(a, cx, cy));
+      click(a); await sleep(200 / sp()); keycap(a, 'Ctrl + V'); press(a); await sleep(220 / sp());
+      await scanIn(a, t, r);
+    }
+    async function doMedia(a, t) {
+      var r = rnd();
+      if (sp() >= 2.2 || r < .4) return mediaMenu(a, t);
+      return r < .8 ? mediaDrag(a, t) : mediaPaste(a, t);
     }
     function inView(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }
 
@@ -1912,9 +2059,10 @@
       await sleep(ms);
       status(a, 'delete'); keycap(a, 'Delete'); press(a);
       await sleep(170 / sp());
-      t.el.classList.add('cs-del'); sparks(a);
-      await sleep(400 / sp());
-      t.ol.classList.remove('draw', 'fade'); t.el.classList.remove('cs-del');
+      var dc = ['cs-del', 'cs-del2', 'cs-del3'][Math.floor(rnd() * 3)];
+      t.el.classList.add(dc); sparks(a);
+      await sleep(420 / sp());
+      t.ol.classList.remove('draw', 'fade'); t.el.classList.remove(dc);
       unbuild(t); dropKids(t);
     }
     async function delText(a, t) {
@@ -2027,7 +2175,7 @@
     }
 
     // ---------- life: trails, idle wandering, following the real pointer ----------
-    var trailTimer = null, ptrAt = 0;
+    var trailTimer = null, ptrAt = 0, ptr = { x: 0, y: 0, seen: false };
     function startLife() {
       stopLife();
       trailTimer = setInterval(function () {
@@ -2044,30 +2192,38 @@
     function stopLife() { clearInterval(trailTimer); }
     function wander() {
       agents.forEach(function (a, i) {
-        if (!a.shown || a.busy || Math.random() < .35) return;
+        if (ptr.seen || !a.shown || a.busy || Math.random() < .35) return;
         a.el.classList.remove('typing'); status(a, '');
         moveTo(a, 80 + Math.random() * (innerWidth - 200), 120 + Math.random() * (innerHeight - 240), 1300 + i * 250);
       });
     }
     window.addEventListener('pointermove', function (e) {
       if (!active || e.pointerType === 'touch') return;
-      var now = Date.now(); if (now - ptrAt < 140) return; ptrAt = now;
+      ptr.x = e.clientX; ptr.y = e.clientY; ptr.seen = true; root.classList.add('cs-ptr');
+      var now = Date.now(); if (now - ptrAt < 16) return; ptrAt = now;
       if (agents.some(function (a) { return a.busy; }) || queue.length) return;
       lastAct = now;
-      var off = [[-46, -34], [52, -20], [8, 46]];
-      agents.forEach(function (a, i) {
+      agents.forEach(function (a) {
         if (!a.shown) showAgent(a);
         a.el.classList.remove('typing'); status(a, '');
-        moveTo(a, e.clientX + off[i][0], e.clientY + off[i][1], 520 + i * 220);
+        moveTo(a, e.clientX, e.clientY, 70);
       });
     }, { passive: true });
+    function homeAgents() {                                  // park the cursor back on the real pointer
+      if (!ptr.seen) return;
+      agents.forEach(function (a) {
+        if (a.busy) return;
+        if (!a.shown) showAgent(a);
+        if (Math.hypot(a.x - ptr.x, a.y - ptr.y) > 6) { a.el.classList.remove('typing'); status(a, ''); moveTo(a, ptr.x, ptr.y, 600); }
+      });
+    }
 
     // ---------- lifecycle ----------
     function activate() {
       prepare(); active = true; queue = [];
       targets.forEach(function (t) { t.built = t.queued = t.running = false; hide(t); });
       root.classList.add('cs-on');
-      if (!layer) { layer = document.createElement('div'); layer.className = 'cs-layer'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer); for (var i = 0; i < 3; i++) agents.push(mkAgent(i)); }
+      if (!layer) { layer = document.createElement('div'); layer.className = 'cs-layer'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer); for (var i = 0; i < 1; i++) agents.push(mkAgent(i)); }
       agents.forEach(function (a) { a.busy = false; });
       if (io) io.disconnect();
       io = new IntersectionObserver(onIO, { rootMargin: '0px 0px -6% 0px', threshold: 0 });
@@ -2078,12 +2234,13 @@
         if (!active) return;
         var busy = agents.some(function (a) { return a.busy; }) || queue.length || dq.length;
         if (!busy && Date.now() - lastAct > 1200 && Date.now() - lastAct < CFG.idleMs && Math.random() < .5) wander();
-        if (!busy && Date.now() - lastAct > CFG.idleMs) { agents.forEach(function (a) { a.el.classList.remove('on', 'typing'); a.shown = false; }); hudUpdate(); }
+        if (!busy && ptr.seen) homeAgents();
+        else if (!busy && Date.now() - lastAct > CFG.idleMs) { agents.forEach(function (a) { a.el.classList.remove('on', 'typing'); a.shown = false; }); hudUpdate(); }
       }, 500);
     }
     function deactivate() {
       active = false; queue = []; dq.forEach(function (t) { t.del = false; }); dq = []; if (io) io.disconnect();
-      root.classList.remove('cs-on'); clearInterval(idleTimer); stopLife();
+      root.classList.remove('cs-on', 'cs-ptr'); clearInterval(idleTimer); stopLife();
       agents.forEach(function (a) { a.el.classList.remove('on', 'typing'); a.shown = false; a.busy = false; });
       hudUpdate();
     }
@@ -2293,5 +2450,24 @@
 })();
 </script>
 
+<script>
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sh = document.getElementById('hs-text'), so = document.getElementById('hs-out');
+  if (!sh) return;
+  var cmds = [['npx playwright test --agent wms', '\u2713 42 passed'], ['python cog.py --search "cold chain" --hybrid', '\u2713 5 cited answers'],
+              ['curl -X POST /api/agent/run', '\u2713 200 OK'], ['n8n execute --workflow qa-loop', '\u2713 self-healed 3 selectors']], si = 0, sc = 0;
+  if (reduce) { sh.textContent = cmds[0][0]; if (so) so.textContent = cmds[0][1]; return; }
+  (function typeCmd() {
+    var c = cmds[si];
+    if (sc === 0 && so) so.textContent = '';
+    if (sc < c[0].length) { sc++; sh.textContent = c[0].slice(0, sc); return setTimeout(typeCmd, 28 + Math.random() * 40); }
+    setTimeout(function () {
+      if (so) so.textContent = c[1];
+      setTimeout(function () { sc = 0; sh.textContent = ''; si = (si + 1) % cmds.length; setTimeout(typeCmd, 350); }, 2200);
+    }, 450);
+  })();
+})();
+</script>
 </body>
 </html>
